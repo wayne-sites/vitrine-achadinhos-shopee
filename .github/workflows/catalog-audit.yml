@@ -1,0 +1,34 @@
+name: Shopee Catalog Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "products.json.gz"
+      - "tools/check-affiliate-links.mjs"
+      - ".github/workflows/catalog-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shopee-catalog-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify compressed catalog and affiliate destinations
+        run: node tools/check-affiliate-links.mjs
